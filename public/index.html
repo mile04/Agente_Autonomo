@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MediAssist — Agente Médico IA</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --bg: #0a0f1a;
+      --bg-card: #0f1726;
+      --bg-input: #131d30;
+      --border: #1e2d45;
+      --border-glow: #2a4a7f;
+      --teal: #00c9a7;
+      --teal-dim: #009f84;
+      --teal-glow: rgba(0, 201, 167, 0.12);
+      --blue: #4fa3e8;
+      --blue-dim: #3080c0;
+      --text: #e8edf5;
+      --text-muted: #7a8fa8;
+      --text-dim: #4a5e78;
+      --red: #ff5f6d;
+      --amber: #ffb347;
+      --radius: 16px;
+      --radius-sm: 10px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 15px;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* ── HEADER ─────────────────────────────────────────── */
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 24px;
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo-icon {
+      width: 40px; height: 40px;
+      background: linear-gradient(135deg, var(--teal), var(--blue));
+      border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px;
+      box-shadow: 0 4px 20px rgba(0, 201, 167, 0.3);
+    }
+
+    .logo-text h1 {
+      font-family: 'DM Serif Display', serif;
+      font-size: 20px;
+      letter-spacing: 0.3px;
+      color: var(--text);
+      line-height: 1;
+    }
+
+    .logo-text span {
+      font-size: 11px;
+      color: var(--teal);
+      font-weight: 500;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .status-pill {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      background: rgba(0, 201, 167, 0.08);
+      border: 1px solid rgba(0, 201, 167, 0.25);
+      border-radius: 20px;
+      font-size: 12px;
+      color: var(--teal);
+      font-weight: 500;
+    }
+
+    .status-dot {
+      width: 7px; height: 7px;
+      background: var(--teal);
+      border-radius: 50%;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(0.8); }
+    }
+
+    .btn-new {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-new:hover {
+      border-color: var(--border-glow);
+      color: var(--text);
+    }
+
+    /* ── LAYOUT ─────────────────────────────────────────── */
+    .main {
+      display: flex;
+      flex: 1;
+      overflow: hidden;
+    }
+
+    /* ── SIDEBAR ─────────────────────────────────────────── */
+    .sidebar {
+      width: 240px;
+      background: var(--bg-card);
+      border-right: 1px solid var(--border);
+      padding: 20px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .sidebar-title {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 1.8px;
+      text-transform: uppercase;
+      color: var(--text-dim);
+      padding: 0 8px;
+      margin-bottom: 4px;
+    }
+
+    .tool-badge {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: transparent;
+      cursor: default;
+      transition: all 0.2s;
+    }
+
+    .tool-badge:hover {
+      background: var(--teal-glow);
+      border-color: rgba(0, 201, 167, 0.2);
+    }
+
+    .tool-badge.active {
+      background: var(--teal-glow);
+      border-color: rgba(0, 201, 167, 0.35);
+    }
+
+    .tool-icon {
+      font-size: 16px;
+      width: 28px;
+      height: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--bg-input);
+      border-radius: 7px;
+      flex-shrink: 0;
+    }
+
+    .tool-info {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .tool-name {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text);
+      line-height: 1.2;
+    }
+
+    .tool-desc {
+      font-size: 10px;
+      color: var(--text-dim);
+      line-height: 1.2;
+      margin-top: 1px;
+    }
+
+    .sidebar-disclaimer {
+      margin-top: auto;
+      padding: 12px;
+      background: rgba(255, 95, 109, 0.06);
+      border: 1px solid rgba(255, 95, 109, 0.15);
+      border-radius: var(--radius-sm);
+      font-size: 11px;
+      color: var(--text-dim);
+      line-height: 1.5;
+    }
+
+    .sidebar-disclaimer strong {
+      color: var(--red);
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    /* ── CHAT AREA ────────────────────────────────────────── */
+    .chat-area {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      scrollbar-width: thin;
+      scrollbar-color: var(--border) transparent;
+    }
+
+    .messages::-webkit-scrollbar { width: 4px; }
+    .messages::-webkit-scrollbar-track { background: transparent; }
+    .messages::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+    /* ── WELCOME ─────────────────────────────────────────── */
+    .welcome {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      flex: 1;
+      padding: 40px;
+      text-align: center;
+    }
+
+    .welcome-icon {
+      width: 72px; height: 72px;
+      background: linear-gradient(135deg, rgba(0,201,167,0.2), rgba(79,163,232,0.2));
+      border: 1px solid rgba(0,201,167,0.25);
+      border-radius: 24px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 32px;
+      box-shadow: 0 8px 40px rgba(0,201,167,0.12);
+    }
+
+    .welcome h2 {
+      font-family: 'DM Serif Display', serif;
+      font-size: 26px;
+      font-weight: 400;
+    }
+
+    .welcome p {
+      color: var(--text-muted);
+      max-width: 400px;
+      line-height: 1.6;
+      font-size: 14px;
+    }
+
+    .quick-prompts {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      max-width: 500px;
+      width: 100%;
+      margin-top: 8px;
+    }
+
+    .quick-btn {
+      padding: 12px 14px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 12px;
+      cursor: pointer;
+      text-align: left;
+      line-height: 1.4;
+      transition: all 0.2s;
+    }
+
+    .quick-btn:hover {
+      border-color: var(--border-glow);
+      color: var(--text);
+      background: var(--bg-input);
+    }
+
+    .quick-btn span {
+      display: block;
+      font-size: 16px;
+      margin-bottom: 4px;
+    }
+
+    /* ── MESSAGES ────────────────────────────────────────── */
+    .message {
+      display: flex;
+      gap: 14px;
+      max-width: 780px;
+      animation: fadeIn 0.3s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .message.user {
+      align-self: flex-end;
+      flex-direction: row-reverse;
+    }
+
+    .avatar {
+      width: 36px; height: 36px;
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 15px;
+      flex-shrink: 0;
+    }
+
+    .avatar.bot {
+      background: linear-gradient(135deg, var(--teal), var(--blue));
+      box-shadow: 0 2px 12px rgba(0,201,167,0.25);
+    }
+
+    .avatar.user {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+    }
+
+    .bubble {
+      padding: 14px 18px;
+      border-radius: var(--radius);
+      max-width: 600px;
+      line-height: 1.65;
+      font-size: 14px;
+    }
+
+    .message.bot .bubble {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 4px var(--radius) var(--radius) var(--radius);
+    }
+
+    .message.user .bubble {
+      background: linear-gradient(135deg, #174f7a, #1a3d6b);
+      border: 1px solid rgba(79,163,232,0.25);
+      border-radius: var(--radius) 4px var(--radius) var(--radius);
+    }
+
+    /* ── TOOLS USED ──────────────────────────────────────── */
+    .tools-used {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+
+    .tools-label {
+      font-size: 10px;
+      color: var(--text-dim);
+      font-weight: 600;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+    }
+
+    .tool-used-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      color: var(--teal);
+    }
+
+    .tool-used-item::before {
+      content: '⚡';
+      font-size: 10px;
+    }
+
+    /* ── TYPING ──────────────────────────────────────────── */
+    .typing-indicator {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 14px 18px;
+    }
+
+    .typing-dot {
+      width: 7px; height: 7px;
+      background: var(--teal);
+      border-radius: 50%;
+      animation: bounce 1.2s infinite;
+    }
+
+    .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+    .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+
+    @keyframes bounce {
+      0%, 60%, 100% { transform: translateY(0); opacity: 0.5; }
+      30% { transform: translateY(-8px); opacity: 1; }
+    }
+
+    /* ── INPUT AREA ──────────────────────────────────────── */
+    .input-area {
+      padding: 16px 24px 20px;
+      border-top: 1px solid var(--border);
+      background: var(--bg);
+    }
+
+    .input-wrapper {
+      display: flex;
+      gap: 10px;
+      align-items: flex-end;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px 14px;
+      transition: border-color 0.2s;
+    }
+
+    .input-wrapper:focus-within {
+      border-color: var(--border-glow);
+      box-shadow: 0 0 0 3px rgba(0,201,167,0.06);
+    }
+
+    #userInput {
+      flex: 1;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      resize: none;
+      max-height: 120px;
+      line-height: 1.5;
+      padding: 4px 0;
+    }
+
+    #userInput::placeholder { color: var(--text-dim); }
+
+    #sendBtn {
+      width: 36px; height: 36px;
+      background: linear-gradient(135deg, var(--teal), var(--blue-dim));
+      border: none;
+      border-radius: 10px;
+      color: white;
+      font-size: 16px;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: all 0.2s;
+      flex-shrink: 0;
+    }
+
+    #sendBtn:hover { transform: scale(1.05); box-shadow: 0 4px 16px rgba(0,201,167,0.3); }
+    #sendBtn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+
+    .input-hint {
+      font-size: 11px;
+      color: var(--text-dim);
+      margin-top: 8px;
+      text-align: center;
+    }
+
+    /* ── RESPONSIVE ──────────────────────────────────────── */
+    @media (max-width: 768px) {
+      .sidebar { display: none; }
+      .welcome h2 { font-size: 20px; }
+      .quick-prompts { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="logo">
+    <div class="logo-icon">🏥</div>
+    <div class="logo-text">
+      <h1>MediAssist</h1>
+      <span>Agente Médico IA · Groq</span>
+    </div>
+  </div>
+  <div class="header-actions">
+    <div class="status-pill" id="statusPill">
+      <div class="status-dot"></div>
+      <span id="connectionStatus">En línea</span>
+    </div>
+    <button class="btn-new" id="btnNewChat" aria-label="Nueva consulta">
+      ✦ Nueva consulta
+    </button>
+  </div>
+</header>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-title">Herramientas</div>
+
+    <div class="tool-badge" id="tb-sintomas">
+      <div class="tool-icon">🔍</div>
+      <div class="tool-info">
+        <div class="tool-name">Síntomas</div>
+        <div class="tool-desc">Evaluación preliminar</div>
+      </div>
+    </div>
+
+    <div class="tool-badge" id="tb-imc">
+      <div class="tool-icon">⚖️</div>
+      <div class="tool-info">
+        <div class="tool-name">Calc. IMC</div>
+        <div class="tool-desc">Índice de masa corporal</div>
+      </div>
+    </div>
+
+    <div class="tool-badge" id="tb-medicamento">
+      <div class="tool-icon">💊</div>
+      <div class="tool-info">
+        <div class="tool-name">Medicamentos</div>
+        <div class="tool-desc">Info y precauciones</div>
+      </div>
+    </div>
+
+    <div class="tool-badge" id="tb-urgencia">
+      <div class="tool-icon">🚨</div>
+      <div class="tool-info">
+        <div class="tool-name">Urgencias</div>
+        <div class="tool-desc">Nivel de atención</div>
+      </div>
+    </div>
+
+    <div class="tool-badge" id="tb-agua">
+      <div class="tool-icon">💧</div>
+      <div class="tool-info">
+        <div class="tool-name">Hidratación</div>
+        <div class="tool-desc">Ingesta de agua diaria</div>
+      </div>
+    </div>
+
+    <div class="sidebar-disclaimer">
+      <strong>⚠️ Aviso médico</strong>
+      Este agente brinda información orientativa. No reemplaza la consulta con un profesional de salud.
+    </div>
+  </aside>
+
+  <!-- CHAT -->
+  <div class="chat-area">
+    <div class="messages" id="messages">
+      <!-- Welcome screen -->
+      <div class="welcome" id="welcomeScreen">
+        <div class="welcome-icon">🏥</div>
+        <h2>Hola, soy MediAssist</h2>
+        <p>Tu asistente médico inteligente. Puedo ayudarte a evaluar síntomas, calcular tu IMC, informarte sobre medicamentos y más.</p>
+        <div class="quick-prompts">
+          <button class="quick-btn" data-quick="Tengo dolor de cabeza y fiebre desde ayer, ¿qué puede ser?">
+            <span>🤒</span>Tengo fiebre y dolor de cabeza desde ayer
+          </button>
+          <button class="quick-btn" data-quick="Calcúlame el IMC para 75kg y 170cm de altura">
+            <span>⚖️</span>Calcular mi IMC: 75kg y 170cm
+          </button>
+          <button class="quick-btn" data-quick="¿Cuánta agua debo beber si peso 68kg y hago ejercicio moderado?">
+            <span>💧</span>¿Cuánta agua debo beber al día?
+          </button>
+          <button class="quick-btn" data-quick="¿Para qué sirve el ibuprofeno y qué precauciones debo tener?">
+            <span>💊</span>Info sobre el ibuprofeno
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- INPUT -->
+    <div class="input-area">
+      <div class="input-wrapper">
+        <textarea
+          id="userInput"
+          placeholder="Describe tus síntomas o haz una pregunta médica..."
+          rows="1"
+        ></textarea>
+        <button id="sendBtn">➤</button>
+      </div>
+      <p class="input-hint">Presiona Enter para enviar · Shift+Enter para nueva línea</p>
+    </div>
+  </div>
+
+</div>
+
+<script src="app.js" defer></script>
+</body>
+</html>
